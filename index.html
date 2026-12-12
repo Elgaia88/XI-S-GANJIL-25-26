@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STL XI TEO UTS S GANJIL 2025-2026 A</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: '#070913',
+            cosmos: '#0e1326',
+            galactus: '#9333ea',
+            solar: '#f59e0b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle cosmic starfield background */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070913;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(147, 51, 234, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    /* Distinct styling for answer choice cards/buttons so font & surface differ clearly from body/page */
+    .option-card {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      background-color: #eef2ff;
+      border-color: #818cf8;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.25);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .option-badge {
+      background-color: #e2e8f0;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Correct state */
+    .option-correct {
+      background-color: #dcfce7 !important;
+      color: #064e3b !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+    }
+
+    .option-correct .option-badge {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+    }
+
+    /* Incorrect state */
+    .option-wrong {
+      background-color: #fee2e2 !important;
+      color: #7f1d1d !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22);
+    }
+
+    .option-wrong .option-badge {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+
+    /* Dimmed unselected options after reveal */
+    .option-dimmed {
+      background-color: #e2e8f0 !important;
+      color: #475569 !important;
+      border-color: #cbd5e1 !important;
+      opacity: 0.72;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .timer-urgent {
+      animation: pulseUrgent 0.75s infinite;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+  <div id="app" class="min-h-screen w-full px-3 py-5 sm:px-6 sm:py-8 flex flex-col items-center">
+    <!-- Top Cosmic Header -->
+    <header class="w-full max-w-4xl mb-6 rounded-2xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-md p-4 sm:p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-purple-500/20 text-purple-300 border border-purple-400/30 mb-2">
+            <span>🌌 Misi Pertahanan Kosmik vs Galactus</span>
+          </div>
+          <h1 id="quiz-main-title" class="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            STL XI TEO UTS S GANJIL 2025-2026 A
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            38 Soal Pilihan Ganda • Skor = (Jumlah Benar / Total Soal) × 100
+          </p>
+        </div>
+
+        <!-- Active HUD Stats (Shown during quiz) -->
+        <div id="hud-panel" class="hidden flex-wrap items-center gap-2 sm:gap-3">
+          <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm">
+            <span class="text-slate-400 block text-[11px]">Pemain</span>
+            <span id="hud-player-name" class="font-bold text-amber-300 truncate max-w-[140px]">-</span>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm">
+            <span class="text-slate-400 block text-[11px]">Soal</span>
+            <span id="hud-question-counter" class="font-bold text-white">1 / 38</span>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-purple-500/40 text-xs sm:text-sm">
+            <span class="text-purple-300 block text-[11px]">Benar</span>
+            <span id="hud-correct-count" class="font-bold text-emerald-400">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galactus Battle Meter Bar (Shown during quiz) -->
+      <div id="battle-meter-container" class="hidden mt-4 pt-4 border-t border-slate-800">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+          <span class="font-semibold text-amber-300 flex items-center gap-1.5">
+            <span>⚡ Energi Kosmik Pemain</span>
+          </span>
+          <span id="battle-status-label" class="font-semibold text-purple-300">
+            Galactus mengintai di orbit!
+          </span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+          <div
+            id="cosmic-energy-bar"
+            class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all duration-300"
+            style="width: 0%;"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="w-full max-w-4xl flex-1">
+      <!-- SCREEN 1: SETUP / START SCREEN -->
+      <section id="start-screen" class="rounded-2xl bg-slate-900/85 border border-slate-700/80 backdrop-blur-md p-5 sm:p-8 shadow-2xl animate-fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Form -->
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">
+                Siap Melawan Galactus?
+              </h2>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Setiap jawaban benar menyalurkan energi kosmik untuk melemahkan ancaman <strong class="text-purple-300">Galactus</strong>. Urutan soal dan pilihan jawaban akan diacak baru setiap kali kuis dimulai!
+              </p>
+            </div>
+
+            <!-- Player Name Input -->
+            <div>
+              <label for="player-name-input" class="block text-sm font-semibold text-slate-200 mb-2">
+                Nama Pemain Kuis <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="player-name-input"
+                type="text"
+                maxlength="40"
+                placeholder="Masukkan nama kamu (contoh: Silver Surfer / Budi)..."
+                class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 text-sm sm:text-base"
+              />
+              <p id="name-error-msg" class="hidden text-xs text-rose-400 mt-1.5">
+                Silakan masukkan nama pemain terlebih dahulu sebelum memulai kuis.
+              </p>
+            </div>
+
+            <!-- Duration Selector -->
+            <div>
+              <span class="block text-sm font-semibold text-slate-200 mb-2">
+                Durasi Waktu per Soal
+              </span>
+              <div class="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Durasi waktu per soal">
+                <button
+                  type="button"
+                  data-duration="15"
+                  class="duration-btn py-3 px-3 rounded-xl border-2 border-slate-700 bg-slate-800/80 hover:border-purple-400 text-center transition cursor-pointer"
+                >
+                  <span class="block text-base sm:text-lg font-extrabold text-white">15 Detik</span>
+                  <span class="block text-[11px] text-slate-400">Mode Kilat</span>
+                </button>
+                <button
+                  type="button"
+                  data-duration="30"
+                  class="duration-btn py-3 px-3 rounded-xl border-2 border-purple-500 bg-purple-600/25 text-center transition cursor-pointer ring-2 ring-purple-500/30"
+                >
+                  <span class="block text-base sm:text-lg font-extrabold text-white">30 Detik</span>
+                  <span class="block text-[11px] text-purple-200">Standar (Rekomendasi)</span>
+                </button>
+                <button
+                  type="button"
+                  data-duration="60"
+                  class="duration-btn py-3 px-3 rounded-xl border-2 border-slate-700 bg-slate-800/80 hover:border-purple-400 text-center transition cursor-pointer"
+                >
+                  <span class="block text-base sm:text-lg font-extrabold text-white">1 Menit</span>
+                  <span class="block text-[11px] text-slate-400">60 Detik Santai</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto-Advance Preference Toggle -->
+            <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/70">
+              <div>
+                <p class="text-sm font-semibold text-slate-100">Lanjut Otomatis Setelah Menjawab</p>
+                <p class="text-xs text-slate-400">Jika aktif, otomatis pindah ke soal berikutnya setelah 2,2 detik (tombol Lanjut tetap tersedia).</p>
+              </div>
+              <input
+                id="auto-advance-toggle"
+                type="checkbox"
+                class="w-5 h-5 accent-purple-500 rounded cursor-pointer shrink-0"
+              />
+            </div>
+
+            <!-- Start Button -->
+            <button
+              id="start-quiz-btn"
+              type="button"
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 hover:from-purple-500 hover:via-fuchsia-500 hover:to-amber-400 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-purple-900/50 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+            >
+              🚀 Mulai Kuis &amp; Lawan Galactus
+            </button>
+          </div>
+
+          <!-- Right Lore / Info Box -->
+          <div class="lg:col-span-5 rounded-2xl bg-gradient-to-b from-purple-950/70 to-slate-900/90 border border-purple-500/30 p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-2xl">
+                🪐
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base">Ancaman Sang Pelahap Dunia</h3>
+                <p class="text-xs text-purple-300">Simulasi Pertarungan Pengetahuan</p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Galactus mendekati sistem pertahananmu. Setiap soal yang kamu jawab benar akan meningkatkan <strong class="text-amber-300">Skor Kosmik (0 – 100)</strong> berdasarkan rumus:
+            </p>
+
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center font-mono text-xs sm:text-sm text-emerald-300">
+              Skor = (Jumlah Benar ÷ 38) × 100
+            </div>
+
+            <ul class="text-xs sm:text-sm text-slate-300 space-y-2">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span><strong>38 soal</strong> &amp; pilihan jawaban diacak ulang tiap sesi.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>Jawaban <strong>benar</strong> menyala hijau; jawaban <strong>salah</strong> menyala merah &amp; menunjukkan kunci yang tepat.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-amber-400 font-bold">⏱</span>
+                <span>Jika waktu habis, soal terkunci dan jawaban benar langsung ditampilkan.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE QUIZ SCREEN -->
+      <section id="quiz-screen" class="hidden rounded-2xl bg-slate-900/85 border border-slate-700/80 backdrop-blur-md p-4 sm:p-7 shadow-2xl animate-fade-in">
+        <!-- Top Countdown Bar inside Question Card -->
+        <div class="mb-5 pb-4 border-b border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="question-badge" class="px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-bold">
+                Soal #1
+              </span>
+              <span id="source-no-badge" class="text-xs text-slate-400">
+                (Bank Soal No. 1)
+              </span>
+            </div>
+
+            <!-- Prominent Countdown Timer -->
+            <div
+              id="countdown-pill"
+              class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-800 border-2 border-amber-400/60 text-amber-300 font-extrabold text-base sm:text-lg shadow"
+            >
+              <span>⏳</span>
+              <span id="countdown-text">00:30</span>
+            </div>
+          </div>
+
+          <!-- Timer Progress Line -->
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              id="timer-progress-bar"
+              class="h-full bg-amber-400 transition-all duration-500"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="mb-6">
+          <h2 id="question-text" class="text-base sm:text-xl font-bold text-white leading-relaxed whitespace-pre-line">
+            Memuat pertanyaan...
+          </h2>
+        </div>
+
+        <!-- Answer Options Container (Distinct light surface & Space Grotesk font for high contrast) -->
+        <div id="options-container" class="space-y-3 mb-6">
+          <!-- Options injected dynamically -->
+        </div>
+
+        <!-- Feedback Banner (Shown after answering or timeout) -->
+        <div id="feedback-banner" class="hidden rounded-xl p-4 mb-5 border text-sm sm:text-base animate-fade-in">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button
+            id="quit-to-menu-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer"
+          >
+            ← Kembali ke Menu
+          </button>
+
+          <button
+            id="next-question-btn"
+            type="button"
+            disabled
+            class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border disabled:border-slate-700 text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer disabled:cursor-not-allowed"
+          >
+            Soal Berikutnya →
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: RESULTS & REVIEW SCREEN -->
+      <section id="review-screen" class="hidden space-y-6 animate-fade-in">
+        <!-- Score & Galactus Battle Outcome Card -->
+        <div class="rounded-2xl bg-slate-900/90 border border-purple-500/40 backdrop-blur-md p-5 sm:p-8 shadow-2xl">
+          <div class="text-center max-w-2xl mx-auto">
+            <p class="text-xs sm:text-sm uppercase tracking-wider font-bold text-purple-300 mb-1">
+              Hasil Pertarungan • STL XI TEO UTS S GANJIL 2025-2026 A
+            </p>
+            <h2 id="battle-verdict-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              -
+            </h2>
+            <p id="battle-verdict-desc" class="text-xs sm:text-sm text-slate-300 mb-6">
+              -
+            </p>
+
+            <!-- Big Score Display -->
+            <div class="inline-flex flex-col items-center justify-center px-8 py-5 rounded-2xl bg-slate-950/90 border-2 border-amber-400/50 shadow-inner mb-6">
+              <span class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Skor Akhir Kamu</span>
+              <span id="final-score-value" class="text-4xl sm:text-6xl font-black text-white my-1">0</span>
+              <span id="final-score-fraction" class="text-xs sm:text-sm text-slate-400">0 dari 38 soal benar</span>
+            </div>
+
+            <!-- Player & Stats Summary -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left mb-6">
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="text-[11px] text-slate-400 block">Nama Pemain</span>
+                <span id="review-player-name" class="font-bold text-amber-300 text-sm truncate block">-</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="text-[11px] text-slate-400 block">Jawaban Benar</span>
+                <span id="review-correct-total" class="font-bold text-emerald-400 text-sm">0</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="text-[11px] text-slate-400 block">Salah / Habis Waktu</span>
+                <span id="review-wrong-total" class="font-bold text-rose-400 text-sm">0</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                <span class="text-[11px] text-slate-400 block">Durasi / Soal</span>
+                <span id="review-duration-label" class="font-bold text-purple-300 text-sm">30 Detik</span>
+              </div>
+            </div>
+
+            <!-- Play Again Button -->
+            <button
+              id="play-again-btn"
+              type="button"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 hover:from-purple-500 hover:via-fuchsia-500 hover:to-amber-400 text-white font-extrabold text-base shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              🔄 Main Lagi (Acak Ulang Soal &amp; Opsi)
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Question-by-Question Review -->
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/80 backdrop-blur-md p-5 sm:p-7 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-4 border-b border-slate-800">
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">
+                Review Lengkap Semua Soal (38 Soal)
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400">
+                Periksa jawaban yang kamu pilih, status waktu, serta kunci jawaban yang benar.
+              </p>
+            </div>
+          </div>
+
+          <div id="review-list" class="space-y-4">
+            <!-- Review items rendered here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl mt-8 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-500">
+      STL XI TEO UTS S GANJIL 2025-2026 A • Kuis Interaktif Biologi &amp; Fisiologi
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Complete 38-question dataset from "STL XI TEO UTS S GANJIL 2025-2026 A".
+     * Each item contains:
+     *  - id: original question number (1..38)
+     *  - question: exact question prompt
+     *  - options: array of 5 answer choices
+     *  - answer: exact text of the correct option
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        question: "Berikut ini merupakan struktur sel yang dapat di jumpai pada sel tumbuhan, kecuali ......................",
+        options: ["dinding sel", "sentriol", "vakuola", "ribosom", "plastida"],
+        answer: "sentriol"
+      },
+      {
+        id: 2,
+        question: "Unit dasar struktur penyusun membran plasma adalah ......................",
+        options: ["fosfolipid bilayer", "protein periferal", "protein integral", "kompleks glikoprotein-glikolipid", "kolesterol"],
+        answer: "fosfolipid bilayer"
+      },
+      {
+        id: 3,
+        question: "Pada sel tumbuhan, peristiwa respirasi sel terjadi pada organel ......................",
+        options: ["mitokondria", "lisosom", "nukleus", "ribosom", "retikulum endoplasma"],
+        answer: "mitokondria"
+      },
+      {
+        id: 4,
+        question: "Berikut ini yang bukan merupakan bagian dari filamen tipis sel otot adalah ......................",
+        options: ["aktin", "troponin", "tropomiosin", "miosin", "situs pengikat kalsium"],
+        answer: "miosin"
+      },
+      {
+        id: 5,
+        question: "Unit terkecil dari otot yang dapat melakukan fungsi kontraksi adalah ......................",
+        options: ["sarkoplasma", "sarkomer", "nukleus", "plasmolema", "myofibril"],
+        answer: "sarkomer"
+      },
+      {
+        id: 6,
+        question: "Pernyataan di bawah ini merupakan hal-hal yang terjadi pada mekanisme kontraksi otot.\nH = rangsang/impuls\nI = energi dari ATP\nJ = asetilkolin\nK = aktin + miosin\nL = aktomiosin\nUrutan mekanisme yang benar adalah ......................",
+        options: ["H - I - K - L - J", "H - K - I - L - J", "J - H - K - L - I", "H - J - K - I - L", "I - H - K - L – J"],
+        answer: "H - J - K - I - L"
+      },
+      {
+        id: 7,
+        question: "Jenis sel darah putih yang paling banyak jumlahnya pada keadaan normal adalah ......................",
+        options: ["basofil", "eosinofil", "monosit", "neutrofil", "limfosit"],
+        answer: "neutrofil"
+      },
+      {
+        id: 8,
+        question: "Sel darah putih berikut ini yang berperan untuk menghasilkan antibodi adalah ......................",
+        options: ["basofil", "eosinofil", "neutrofil", "monosit", "limfosit"],
+        answer: "limfosit"
+      },
+      {
+        id: 9,
+        question: "Berikut ini merupakan zat yang terbentuk pada tahap akhir dari proses pembekuan darah yaitu ......................",
+        options: ["tromboplastin", "fibrinogen", "protrombin", "fibrin", "trombin"],
+        answer: "fibrin"
+      },
+      {
+        id: 10,
+        question: "Jenis sel darah putih berikut ini yang akan ke jaringan dan berubah menjadi makrofag adalah ......................",
+        options: ["basofil", "eosinofil", "neutrofil", "monosit", "limfosit"],
+        answer: "monosit"
+      },
+      {
+        id: 11,
+        question: "Pada transfusi darah, orang dengan golongan darah AB dapat menerima darah dari golongan darah ......................",
+        options: ["A dan B", "A dan O", "B dan O", "AB saja", "A, B, AB, dan O"],
+        answer: "A, B, AB, dan O"
+      },
+      {
+        id: 12,
+        question: "Golongan darah B memiliki ...................... pada sel darah merah dan ...................... pada plasma darahnya.",
+        options: ["aglutinogen A, aglutinin b", "aglutinin b, aglutinogen A", "aglutinogen B, aglutinin a", "aglutinin a, aglutinogen B", "aglutinogen AB, aglutinin a"],
+        answer: "aglutinogen B, aglutinin a"
+      },
+      {
+        id: 13,
+        question: "Apabila seorang ibu dengan Rh- mengandung janin dengan Rh+, maka kemungkinan anaknya akan menderita kelainan darah berupa ......................",
+        options: ["hemofilia", "talasemia", "leukemia", "sklerosis", "erythroblastosis fetalis"],
+        answer: "erythroblastosis fetalis"
+      },
+      {
+        id: 14,
+        question: "Pernyataan berikut ini yang bukan merupakan ciri pembuluh vena adalah ....",
+        options: ["membawa darah menuju jantung", "letaknya di daerah permukaan", "tekanan lemah", "memiliki banyak klep", "tempat keluarnya darah dari jantung"],
+        answer: "tempat keluarnya darah dari jantung"
+      },
+      {
+        id: 15,
+        question: "Pada jantung mamalia letak katup semilunaris di ......................",
+        options: ["tempat darah mengalir dari atrium ke ventrikel", "hanya di sisi kanan jantung", "tempat vena pulmonalis menempel pada jantung", "di tempat darah keluar melalui aorta dan arteri pulmonalis", "di tempat masuknya vena kava anterior dan posterior"],
+        answer: "di tempat darah keluar melalui aorta dan arteri pulmonalis"
+      },
+      {
+        id: 16,
+        question: "Bunyi jantung kedua disebabkan oleh ......................",
+        options: ["pembukaan klep bikuspidalis dan trikuspidalis", "penutupan klep semilunaris", "pembukaan klep semilunaris", "penutupan klep bikuspidalis dan trikuspidalis", "pembukaan klep bikuspidalis dan penutupan klep trikuspidalis"],
+        answer: "penutupan klep semilunaris"
+      },
+      {
+        id: 17,
+        question: "Siklus peredaran darah besar meliputi ......................",
+        options: ["ventrikel kiri - nadi - seluruh tubuh - ventrikel kanan", "ventrikel kiri - nadi - seluruh tubuh - atrium kanan", "ventrikel kanan - nadi - seluruh tubuh - atrium kiri", "ventrikel kanan - nadi - paru-paru - atrium kiri", "ventrikel kiri - nadi - paru-paru - atrium kiri"],
+        answer: "ventrikel kiri - nadi - seluruh tubuh - atrium kanan"
+      },
+      {
+        id: 18,
+        question: "Dari pernyataan-pernyataan di bawah ini yang benar adalah ....",
+        options: ["sirkulasi darah dan limfe tidak berhubungan", "pembuluh limfe tidak penting untuk peredaran zat makanan", "ductus thoracicus bermuara ke dalam vena subclavia", "kelenjar limfe berperan pada proses pembekuan darah", "limpa tidak termasuk dalam sistem sirkulasi"],
+        answer: "ductus thoracicus bermuara ke dalam vena subclavia"
+      },
+      {
+        id: 19,
+        question: "Kelainan karena darah tidak dapat membeku disebut ......................",
+        options: ["anemia", "hemofili", "leukemia", "hipertensi", "talasemia"],
+        answer: "hemofili"
+      },
+      {
+        id: 20,
+        question: "Pelapis tulang gigi yang masuk ke dalam rahang adalah ......................",
+        options: ["korona", "dentin", "semen", "email", "pulpa"],
+        answer: "semen"
+      },
+      {
+        id: 21,
+        question: "Jumlah gigi premolar pada orang dewasa adalah ......................",
+        options: ["4", "8", "12", "16", "32"],
+        answer: "8"
+      },
+      {
+        id: 22,
+        question: "Berikut ini merupakan fungsi dari lidah, kecuali ......................",
+        options: ["membantu mengaduk makanan", "membantu bersuara, berbicara", "membantu mencernakan makanan", "membantu membersihkan mulut", "membantu mendorong makanan waktu menelan"],
+        answer: "membantu mencernakan makanan"
+      },
+      {
+        id: 23,
+        question: "Enzim yang dihasilkan oleh kelenjar pada dinding usus halus untuk menghidrolisis protein adalah ......................",
+        options: ["tripsinogen", "ptialin", "erepsinogen", "pepsinogen", "enterokinase"],
+        answer: "erepsinogen"
+      },
+      {
+        id: 24,
+        question: "Enzim pepsinogen yang belum aktif akan diaktifkan menjadi pepsin oleh ......................",
+        options: ["gastrin", "sekretin", "HCl", "enterokinase", "kolesistokinin"],
+        answer: "HCl"
+      },
+      {
+        id: 25,
+        question: "Pernyataan berikut ini yang benar mengenai garam empedu adalah ......................",
+        options: ["merupakan enzim", "diproduksi oleh pankreas", "mengemulsi lemak di duodenum", "meningkatkan efisiensi kerja pepsin", "merupakan bagian dari getah lambung"],
+        answer: "mengemulsi lemak di duodenum"
+      },
+      {
+        id: 26,
+        question: "Berdasarkan hasil laboratorium pada tinja Udin ditemukan adanya zat lemak, sedangkan pada urinenya tidak. Dugaan di antara organ di bawah ini yang mengalami gangguan adalah ......................",
+        options: ["hepar", "jejunum", "gaster", "ileum", "kolon"],
+        answer: "hepar"
+      },
+      {
+        id: 27,
+        question: "Peritonitis adalah gangguan pada sistem pencernaan yaitu peradangan pada ......................",
+        options: ["gusi", "usus buntu", "lambung", "selaput rongga perut", "kelenjar ludah"],
+        answer: "selaput rongga perut"
+      },
+      {
+        id: 28,
+        question: "Apabila dicurigai adanya gangguan pada lambung maka dapat dilakukan pemeriksaan ......................",
+        options: ["kolonoskopi", "feeding tube", "stomach tube", "rectal tube", "endoskopi"],
+        answer: "endoskopi"
+      },
+      {
+        id: 29,
+        question: "Pernafasan dalam merupakan peristiwa pertukaran oksigen dengan karbondioksida yang terjadi antara ........",
+        options: ["kapiler dengan udara luar", "kapiler dengan udara alveolus", "kapiler dengan jaringan", "jaringan dengan udara luar", "jaringan dengan alveolus"],
+        answer: "kapiler dengan jaringan"
+      },
+      {
+        id: 30,
+        question: "Pada pernafasan perut, inspirasi terjadi karena ......................",
+        options: ["kontraksi otot diafragma dan relaksasi otot dinding perut", "kontraksi otot diafragma dan kontraksi otot dinding perut", "relaksasi otot diafragma dan relaksasi otot dinding perut", "relaksasi otot diafragma dan kontraksi otot dinding perut", "kontraksi otot diafragma dan relaksasi otot antar tulang rusuk luar"],
+        answer: "kontraksi otot diafragma dan relaksasi otot dinding perut"
+      },
+      {
+        id: 31,
+        question: "Udara yang masuk ke rongga hidung akan mengalami ......................",
+        options: ["penyaringan oleh pembuluh darah konka", "pendinginan oleh pembuluh darah konka", "penghangatan oleh pembuluh darah konka", "penghangatan oleh bulu hidung", "pengaturan kelembapan oleh bulu hidung"],
+        answer: "penghangatan oleh pembuluh darah konka"
+      },
+      {
+        id: 32,
+        question: "Ketika kita menahan nafas, maka perubahan gas darah utama yang akan memaksa kita untuk memulai bernafas adalah ........",
+        options: ["peningkatan O2", "penurunan O2", "peningkatan CO2", "penurunan CO2", "penurunan CO2 dan penurunan O2"],
+        answer: "peningkatan CO2"
+      },
+      {
+        id: 33,
+        question: "Seseorang dengan udara pernafasan 450ml, kapasitas vital 4500ml, dan udara residu 1000ml akan memiliki kapasitas total paru-paru sebesar ......................",
+        options: ["1450 ml", "4000 ml", "4450 ml", "5000 ml", "5500 ml"],
+        answer: "5500 ml"
+      },
+      {
+        id: 34,
+        question: "Berikut ini merupakan faktor yang mempengaruhi frekwensi pernafasan, kecuali .........",
+        options: ["umur", "jenis kelamin", "suhu tubuh", "aktivitas", "postur tubuh"],
+        answer: "postur tubuh"
+      },
+      {
+        id: 35,
+        question: "Gas karbon dioksida diangkut oleh darah terutama dalam bentuk ......................",
+        options: ["CO2 terikat pada hemoglobin", "ion bikarbonat dalam plasma darah", "ion bikarbonat pada sel darah", "ion bikarbonat terikat pada hemoglobin", "CO2 terlarut dalam plasma darah"],
+        answer: "ion bikarbonat dalam plasma darah"
+      },
+      {
+        id: 36,
+        question: "Pada penyakit emfisema terjadi kerusakan saluran pernafasan pada bagian ......................",
+        options: ["sinus", "trakea", "bronkus", "bronkiolus", "alveolus"],
+        answer: "alveolus"
+      },
+      {
+        id: 37,
+        question: "Penyakit dimana terjadi peradangan pada selaput pembungkus paru-paru adalah ......................",
+        options: ["pneumonia", "emfisema", "asfiksi", "atelektasis", "pleuritis"],
+        answer: "pleuritis"
+      },
+      {
+        id: 38,
+        question: "Tindakan yang dapat dilakukan untuk membantu proses penyembuhan luka ataupun proses anti penuaan (peremajaan jaringan tubuh) adalah ......................",
+        options: ["pemasangan pulmotor", "trakeostomi", "terapi oksigen hiperbarik", "pemberian oksigen melalui masker", "penggunaan nebulizer"],
+        answer: "terapi oksigen hiperbarik"
+      }
+    ];
+
+    // Application State
+    const state = {
+      playerName: "",
+      durationSeconds: 30,
+      autoAdvance: false,
+      shuffledQuestions: [],
+      currentIndex: 0,
+      timeLeft: 30,
+      timerId: null,
+      autoAdvanceId: null,
+      isQuestionAnswered: false,
+      records: [] // Stores { questionObj, shuffledOptions, selectedOption, isCorrect, isTimeout }
+    };
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const reviewScreen = document.getElementById("review-screen");
+
+    const hudPanel = document.getElementById("hud-panel");
+    const battleMeterContainer = document.getElementById("battle-meter-container");
+    const hudPlayerName = document.getElementById("hud-player-name");
+    const hudQuestionCounter = document.getElementById("hud-question-counter");
+    const hudCorrectCount = document.getElementById("hud-correct-count");
+    const cosmicEnergyBar = document.getElementById("cosmic-energy-bar");
+    const battleStatusLabel = document.getElementById("battle-status-label");
+
+    const playerNameInput = document.getElementById("player-name-input");
+    const nameErrorMsg = document.getElementById("name-error-msg");
+    const durationBtns = document.querySelectorAll(".duration-btn");
+    const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+    const startQuizBtn = document.getElementById("start-quiz-btn");
+
+    const questionBadge = document.getElementById("question-badge");
+    const sourceNoBadge = document.getElementById("source-no-badge");
+    const countdownPill = document.getElementById("countdown-pill");
+    const countdownText = document.getElementById("countdown-text");
+    const timerProgressBar = document.getElementById("timer-progress-bar");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackBanner = document.getElementById("feedback-banner");
+    const nextQuestionBtn = document.getElementById("next-question-btn");
+    const quitToMenuBtn = document.getElementById("quit-to-menu-btn");
+
+    const battleVerdictTitle = document.getElementById("battle-verdict-title");
+    const battleVerdictDesc = document.getElementById("battle-verdict-desc");
+    const finalScoreValue = document.getElementById("final-score-value");
+    const finalScoreFraction = document.getElementById("final-score-fraction");
+    const reviewPlayerName = document.getElementById("review-player-name");
+    const reviewCorrectTotal = document.getElementById("review-correct-total");
+    const reviewWrongTotal = document.getElementById("review-wrong-total");
+    const reviewDurationLabel = document.getElementById("review-duration-label");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const reviewList = document.getElementById("review-list");
+
+    /**
+     * Fisher-Yates shuffle returning a new shuffled copy of an array.
+     */
+    function shuffleArray(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Format seconds as MM:SS
+     */
+    function formatSeconds(sec) {
+      const safeSec = Math.max(0, sec);
+      const mins = Math.floor(safeSec / 60);
+      const rem = safeSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    /**
+     * Format duration label for display
+     */
+    function formatDurationLabel(seconds) {
+      if (seconds === 60) return "1 Menit (60 Detik)";
+      return `${seconds} Detik`;
+    }
+
+    /**
+     * Format score cleanly: exact integer if whole number, otherwise up to 2 decimals.
+     */
+    function formatScore(score) {
+      const rounded = Math.round(score * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+    }
+
+    /**
+     * Clear any running countdown or auto-advance timers safely.
+     */
+    function clearTimers() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      if (state.autoAdvanceId !== null) {
+        clearTimeout(state.autoAdvanceId);
+        state.autoAdvanceId = null;
+      }
+    }
+
+    /**
+     * Update Galactus battle meter & HUD counters.
+     */
+    function updateHudAndBattleMeter() {
+      const total = state.shuffledQuestions.length || 38;
+      const correctCount = state.records.filter(r => r.isCorrect).length;
+      const currentScore = (correctCount / total) * 100;
+
+      hudPlayerName.textContent = state.playerName;
+      hudQuestionCounter.textContent = `${Math.min(state.currentIndex + 1, total)} / ${total}`;
+      hudCorrectCount.textContent = `${correctCount}`;
+      cosmicEnergyBar.style.width = `${Math.min(100, Math.max(0, currentScore))}%`;
+
+      if (currentScore >= 80) {
+        battleStatusLabel.textContent = `Energi ${Math.round(currentScore)}% — Galactus terdesak hebat!`;
+      } else if (currentScore >= 50) {
+        battleStatusLabel.textContent = `Energi ${Math.round(currentScore)}% — Pertahanan kosmik bertahan!`;
+      } else {
+        battleStatusLabel.textContent = `Energi ${Math.round(currentScore)}% — Galactus mengincar planetmu!`;
+      }
+    }
+
+    /**
+     * Initialize a brand-new shuffled quiz session.
+     */
+    function startNewQuiz() {
+      try {
+        const rawName = playerNameInput.value.trim();
+        if (!rawName) {
+          nameErrorMsg.classList.remove("hidden");
+          playerNameInput.focus();
+          return;
+        }
+        nameErrorMsg.classList.add("hidden");
+
+        clearTimers();
+
+        state.playerName = rawName;
+        state.autoAdvance = autoAdvanceToggle.checked;
+        // Shuffle all 38 questions and shuffle options for every single question
+        state.shuffledQuestions = shuffleArray(QUESTION_BANK).map(q => ({
+          ...q,
+          shuffledOptions: shuffleArray(q.options)
+        }));
+        state.currentIndex = 0;
+        state.records = [];
+        state.isQuestionAnswered = false;
+
+        startScreen.classList.add("hidden");
+        reviewScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        hudPanel.classList.remove("hidden");
+        hudPanel.classList.add("flex");
+        battleMeterContainer.classList.remove("hidden");
+
+        updateHudAndBattleMeter();
+        renderQuestion(0);
+      } catch (err) {
+        console.error("Gagal memulai kuis:", err);
+      }
+    }
+
+    /**
+     * Render a question at index `idx` and start its countdown timer.
+     */
+    function renderQuestion(idx) {
+      clearTimers();
+
+      const item = state.shuffledQuestions[idx];
+      if (!item) {
+        showReviewScreen();
+        return;
+      }
+
+      state.currentIndex = idx;
+      state.isQuestionAnswered = false;
+      state.timeLeft = state.durationSeconds;
+
+      updateHudAndBattleMeter();
+
+      questionBadge.textContent = `Soal #${idx + 1}`;
+      sourceNoBadge.textContent = `(Soal Asli No. ${item.id})`;
+      questionText.textContent = item.question;
+
+      // Reset feedback & Next button
+      feedbackBanner.classList.add("hidden");
+      feedbackBanner.innerHTML = "";
+      nextQuestionBtn.disabled = true;
+      nextQuestionBtn.textContent =
+        idx === state.shuffledQuestions.length - 1
+          ? "Lihat Hasil & Review →"
+          : "Soal Berikutnya →";
+
+      // Render shuffled option buttons
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E"];
+
+      item.shuffledOptions.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card w-full text-left rounded-xl p-3.5 sm:p-4 flex items-center gap-3.5 cursor-pointer";
+        btn.dataset.optionValue = optText;
+
+        const badge = document.createElement("span");
+        badge.className = "option-badge w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0";
+        badge.textContent = letters[optIdx] || String(optIdx + 1);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text-sm sm:text-base font-semibold leading-snug flex-1";
+        textSpan.textContent = optText;
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleSelectAnswer(optText));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Start countdown
+      updateTimerVisual();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerVisual();
+
+        if (state.timeLeft <= 0) {
+          clearTimers();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    /**
+     * Update countdown text, color urgency, and progress bar.
+     */
+    function updateTimerVisual() {
+      countdownText.textContent = formatSeconds(state.timeLeft);
+      const pct = Math.max(0, (state.timeLeft / state.durationSeconds) * 100);
+      timerProgressBar.style.width = `${pct}%`;
+
+      if (state.timeLeft <= 5) {
+        countdownPill.className =
+          "flex items-center gap-2 px-4 py-1.5 rounded-xl bg-rose-950/90 border-2 border-rose-500 text-rose-200 font-extrabold text-base sm:text-lg shadow timer-urgent";
+        timerProgressBar.className = "h-full bg-rose-500 transition-all duration-500";
+      } else if (state.timeLeft <= Math.ceil(state.durationSeconds * 0.35)) {
+        countdownPill.className =
+          "flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-950/80 border-2 border-amber-400 text-amber-200 font-extrabold text-base sm:text-lg shadow";
+        timerProgressBar.className = "h-full bg-amber-400 transition-all duration-500";
+      } else {
+        countdownPill.className =
+          "flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-800 border-2 border-emerald-400/60 text-emerald-300 font-extrabold text-base sm:text-lg shadow";
+        timerProgressBar.className = "h-full bg-emerald-400 transition-all duration-500";
+      }
+    }
+
+    /**
+     * Lock all options and apply visual green/red states.
+     */
+    function lockAndHighlightOptions(selectedOption, correctAnswer) {
+      const buttons = optionsContainer.querySelectorAll("button.option-card");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        const val = btn.dataset.optionValue;
+
+        if (val === correctAnswer) {
+          btn.classList.add("option-correct");
+        } else if (selectedOption && val === selectedOption && val !== correctAnswer) {
+          btn.classList.add("option-wrong");
+        } else {
+          btn.classList.add("option-dimmed");
+        }
+      });
+    }
+
+    /**
+     * Handle user selecting an answer option.
+     */
+    function handleSelectAnswer(chosenOption) {
+      if (state.isQuestionAnswered) return;
+      state.isQuestionAnswered = true;
+      clearTimers();
+
+      const item = state.shuffledQuestions[state.currentIndex];
+      const isCorrect = chosenOption === item.answer;
+
+      lockAndHighlightOptions(chosenOption, item.answer);
+
+      state.records.push({
+        questionObj: item,
+        shuffledOptions: item.shuffledOptions,
+        selectedOption: chosenOption,
+        isCorrect,
+        isTimeout: false
+      });
+
+      updateHudAndBattleMeter();
+
+      feedbackBanner.classList.remove("hidden");
+      if (isCorrect) {
+        feedbackBanner.className =
+          "rounded-xl p-4 mb-5 border border-emerald-500/60 bg-emerald-950/70 text-emerald-200 text-sm sm:text-base animate-fade-in";
+        feedbackBanner.innerHTML = `
+          <div class="font-bold text-emerald-300 flex items-center gap-2">
+            <span>🟢 Jawaban Benar!</span>
+          </div>
+          <p class="mt-1 text-xs sm:text-sm text-emerald-100/90">
+            Serangan energi kosmik <strong>${escapeHtml(state.playerName)}</strong> mengenai Galactus!
+          </p>
+        `;
+      } else {
+        feedbackBanner.className =
+          "rounded-xl p-4 mb-5 border border-rose-500/60 bg-rose-950/70 text-rose-200 text-sm sm:text-base animate-fade-in";
+        feedbackBanner.innerHTML = `
+          <div class="font-bold text-rose-300 flex items-center gap-2">
+            <span>🔴 Jawaban Kurang Tepat!</span>
+          </div>
+          <p class="mt-1 text-xs sm:text-sm text-rose-100/90">
+            Jawaban yang benar adalah: <strong class="text-emerald-300 underline decoration-emerald-400/60">${escapeHtml(item.answer)}</strong>
+          </p>
+        `;
+      }
+
+      nextQuestionBtn.disabled = false;
+      scheduleAutoAdvanceIfEnabled();
+    }
+
+    /**
+     * Handle countdown reaching zero: lock options, reveal correct answer, mark wrong/timeout.
+     */
+    function handleTimeout() {
+      if (state.isQuestionAnswered) return;
+      state.isQuestionAnswered = true;
+
+      const item = state.shuffledQuestions[state.currentIndex];
+      lockAndHighlightOptions(null, item.answer);
+
+      state.records.push({
+        questionObj: item,
+        shuffledOptions: item.shuffledOptions,
+        selectedOption: null,
+        isCorrect: false,
+        isTimeout: true
+      });
+
+      updateHudAndBattleMeter();
+
+      feedbackBanner.classList.remove("hidden");
+      feedbackBanner.className =
+        "rounded-xl p-4 mb-5 border border-amber-500/70 bg-amber-950/75 text-amber-100 text-sm sm:text-base animate-fade-in";
+      feedbackBanner.innerHTML = `
+        <div class="font-bold text-amber-300 flex items-center gap-2">
+          <span>⏰ Waktu Habis! Soal Dianggap Salah</span>
+        </div>
+        <p class="mt-1 text-xs sm:text-sm text-amber-100/90">
+          Jawaban yang benar adalah: <strong class="text-emerald-300 underline decoration-emerald-400/60">${escapeHtml(item.answer)}</strong>
+        </p>
+      `;
+
+      nextQuestionBtn.disabled = false;
+      scheduleAutoAdvanceIfEnabled();
+    }
+
+    /**
+     * Optionally advance to the next question after a short delay if auto-advance is enabled.
+     */
+    function scheduleAutoAdvanceIfEnabled() {
+      if (!state.autoAdvance) return;
+      state.autoAdvanceId = setTimeout(() => {
+        goToNextStep();
+      }, 2200);
+    }
+
+    /**
+     * Proceed to next question or final review screen.
+     */
+    function goToNextStep() {
+      clearTimers();
+      if (state.currentIndex + 1 < state.shuffledQuestions.length) {
+        renderQuestion(state.currentIndex + 1);
+      } else {
+        showReviewScreen();
+      }
+    }
+
+    /**
+     * Compute Galactus battle outcome & render full review screen.
+     */
+    function showReviewScreen() {
+      clearTimers();
+
+      const totalQuestions = state.shuffledQuestions.length;
+      const correctCount = state.records.filter(r => r.isCorrect).length;
+      const wrongCount = totalQuestions - correctCount;
+      const rawScore = (correctCount / totalQuestions) * 100;
+      const formattedScore = formatScore(rawScore);
+
+      quizScreen.classList.add("hidden");
+      reviewScreen.classList.remove("hidden");
+
+      finalScoreValue.textContent = formattedScore;
+      finalScoreFraction.textContent = `${correctCount} dari ${totalQuestions} soal benar`;
+      reviewPlayerName.textContent = state.playerName;
+      reviewCorrectTotal.textContent = `${correctCount}`;
+      reviewWrongTotal.textContent = `${wrongCount}`;
+      reviewDurationLabel.textContent = formatDurationLabel(state.durationSeconds);
+
+      // Update battle meter to final score
+      cosmicEnergyBar.style.width = `${Math.min(100, Math.max(0, rawScore))}%`;
+
+      if (rawScore >= 85) {
+        battleVerdictTitle.textContent = `🌟 GALACTUS TERKALAHKAN! Kemenangan Gemilang ${state.playerName}!`;
+        battleVerdictDesc.textContent = `Dengan skor ${formattedScore}, ledakan energi kosmikmu memukul mundur Galactus jauh keluar orbit bumi!`;
+        battleStatusLabel.textContent = `Kemenangan mutlak! Skor ${formattedScore}`;
+      } else if (rawScore >= 60) {
+        battleVerdictTitle.textContent = `⚔️ PERTAHANAN BERTAHAN! Galactus Terhambat oleh ${state.playerName}!`;
+        battleVerdictDesc.textContent = `Skor ${formattedScore} berhasil menahan laju Sang Pelahap Dunia, meski masih ada celah yang perlu diperkuat.`;
+        battleStatusLabel.textContent = `Bertahan! Skor ${formattedScore}`;
+      } else {
+        battleVerdictTitle.textContent = `☄️ GALACTUS MENDESAK! Saatnya Latihan Ulang, ${state.playerName}!`;
+        battleVerdictDesc.textContent = `Skor ${formattedScore} belum cukup menghentikan ancaman Galactus. Pelajari review di bawah lalu tantang lagi!`;
+        battleStatusLabel.textContent = `Galactus masih mengancam! Skor ${formattedScore}`;
+      }
+
+      // Render detailed review of every question
+      reviewList.innerHTML = "";
+      state.records.forEach((rec, index) => {
+        const card = document.createElement("div");
+        const isRight = rec.isCorrect;
+
+        card.className = `rounded-xl p-4 sm:p-5 border transition ${
+          isRight
+            ? "bg-emerald-950/25 border-emerald-500/40"
+            : "bg-rose-950/25 border-rose-500/40"
+        }`;
+
+        const userAnswerDisplay = rec.isTimeout
+          ? "Waktu Habis / Tidak Menjawab"
+          : (rec.selectedOption ?? "-");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                Soal #${index + 1} <span class="text-slate-400 font-normal">(No. ${rec.questionObj.id})</span>
+              </span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+              isRight
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                : rec.isTimeout
+                  ? "bg-amber-500/20 text-amber-300 border border-amber-400/40"
+                  : "bg-rose-500/20 text-rose-300 border border-rose-400/40"
+            }">
+              ${isRight ? "✓ Benar" : rec.isTimeout ? "⏰ Waktu Habis (Salah)" : "✕ Salah"}
+            </span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-white whitespace-pre-line mb-3">
+            ${escapeHtml(rec.questionObj.question)}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="p-3 rounded-lg bg-slate-900/90 border ${
+              isRight ? "border-emerald-500/40" : "border-rose-500/40"
+            }">
+              <span class="block text-[11px] uppercase tracking-wider text-slate-400 mb-0.5">
+                Jawaban Kamu
+              </span>
+              <span class="font-bold ${
+                isRight ? "text-emerald-300" : rec.isTimeout ? "text-amber-300" : "text-rose-300"
+              }">
+                ${escapeHtml(userAnswerDisplay)}
+              </span>
+            </div>
+
+            <div class="p-3 rounded-lg bg-slate-900/90 border border-emerald-500/40">
+              <span class="block text-[11px] uppercase tracking-wider text-slate-400 mb-0.5">
+                Jawaban Benar
+              </span>
+              <span class="font-bold text-emerald-300">
+                ${escapeHtml(rec.questionObj.answer)}
+              </span>
+            </div>
+          </div>
+        `;
+
+        reviewList.appendChild(card);
+      });
+    }
+
+    /**
+     * Return to start screen so player can adjust name or timer duration.
+     */
+    function returnToStartMenu() {
+      clearTimers();
+      quizScreen.classList.add("hidden");
+      reviewScreen.classList.add("hidden");
+      hudPanel.classList.add("hidden");
+      hudPanel.classList.remove("flex");
+      battleMeterContainer.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    /**
+     * Basic HTML escaping helper for dynamic text insertion.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Event Listeners
+    durationBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const secs = Number(btn.dataset.duration);
+        if (![15, 30, 60].includes(secs)) return;
+        state.durationSeconds = secs;
+
+        durationBtns.forEach(b => {
+          const active = Number(b.dataset.duration) === secs;
+          b.className = active
+            ? "duration-btn py-3 px-3 rounded-xl border-2 border-purple-500 bg-purple-600/25 text-center transition cursor-pointer ring-2 ring-purple-500/30"
+            : "duration-btn py-3 px-3 rounded-xl border-2 border-slate-700 bg-slate-800/80 hover:border-purple-400 text-center transition cursor-pointer";
+        });
+      });
+    });
+
+    playerNameInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startNewQuiz();
+      }
+    });
+
+    startQuizBtn.addEventListener("click", startNewQuiz);
+    nextQuestionBtn.addEventListener("click", goToNextStep);
+    quitToMenuBtn.addEventListener("click", returnToStartMenu);
+
+    playAgainBtn.addEventListener("click", () => {
+      // Start a fresh shuffled quiz immediately with current player name & selected duration
+      startNewQuiz();
+    });
+
+    // Keyboard shortcut: press Enter or Space on enabled Next button
+    document.addEventListener("keydown", e => {
+      if (!quizScreen.classList.contains("hidden") && state.isQuestionAnswered) {
+        if (e.key === "Enter" && !nextQuestionBtn.disabled) {
+          e.preventDefault();
+          goToNextStep();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
